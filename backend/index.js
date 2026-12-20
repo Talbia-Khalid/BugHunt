@@ -1,0 +1,26 @@
+const express = require("express");
+const cors = require("cors");
+require("dotenv").config();
+const connectDB = require("./config/db");
+const challengeRoutes = require("./routes/challengeRoutes");
+const submissionRoutes = require("./routes/submissionRoutes");
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+app.use("/api/challenges", challengeRoutes);
+app.use("/api/submissions", submissionRoutes);
+
+app.get("/", (req, res) => {
+    res.send("BugHunt Backend is running!");
+});
+const PORT = process.env.PORT || 5000;
+
+const startServer = async () => {
+    await connectDB();
+
+    app.listen(PORT, () => {
+        console.log(`BugHunt server running on port ${PORT}`);
+    });
+};
+startServer();
