@@ -35,6 +35,16 @@ router.post("/register", async (req, res) => {
         const normalizedEmail = email.trim().toLowerCase();
         const normalizedUsername = username.trim();
 
+          // Validate email format
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+         if (!emailRegex.test(normalizedEmail)) {
+         return res.status(400).json({
+         success: false,
+         message: "Please provide a valid email address."
+       });
+      }
+
         const existingUser = await User.findOne({
             $or: [
                 { email: normalizedEmail },
