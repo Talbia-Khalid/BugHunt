@@ -6,6 +6,11 @@ const submissionSchema = new mongoose.Schema(
       ref: "Challenge",
       required: true,
     },
+    user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
+   },
 
     code: {
       type: String,

@@ -2,6 +2,8 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Challenge = require("../models/Challenge");
 const Submission = require("../models/Submission");
+const authMiddleware = require("../middleware/authMiddleware");
+const User = require("../models/User");
 const { executeCode } = require("../services/judge0Service");
 
 const router = express.Router();
@@ -84,7 +86,7 @@ router.get("/:id", async (req, res) => {
     }
 });
 // POST: Submit and evaluate a solution
-router.post("/", async (req, res) => {
+router.post("/", authMiddleware, async (req, res) => {
     try {
         const { challengeId, code } = req.body;
 
@@ -181,15 +183,16 @@ router.post("/", async (req, res) => {
         const earnedXP = allPassed ? challenge.points : 0;
 
         // Save submission
-        const submission = await Submission.create({
-            challenge: challenge._id,
-            code,
-            status,
-            passedTests,
-            totalTests: challenge.testCases.length,
-            earnedXP,
-            output: JSON.stringify(results)
-        });
+       const submission = await Submission.create({
+        challenge: challenge._id,
+        user: req.user.userId,
+        code,
+        status,
+         passedTests,
+        totalTests: challenge.testCases.length,
+        earnedXP,
+        output: JSON.stringify(results)
+     });
 
         return res.status(201).json({
             success: true,

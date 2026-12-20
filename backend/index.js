@@ -4,12 +4,14 @@ require("dotenv").config();
 const connectDB = require("./config/db");
 const challengeRoutes = require("./routes/challengeRoutes");
 const submissionRoutes = require("./routes/submissionRoutes");
+const authRoutes = require("./routes/authRoutes");
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 app.use("/api/challenges", challengeRoutes);
 app.use("/api/submissions", submissionRoutes);
+app.use("/api/auth", authRoutes);
 
 app.get("/", (req, res) => {
     res.send("BugHunt Backend is running!");
