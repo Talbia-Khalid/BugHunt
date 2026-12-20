@@ -180,8 +180,30 @@ router.post("/", authMiddleware, async (req, res) => {
             status = "Runtime Error";
         }
 
-        const earnedXP = allPassed ? challenge.points : 0;
+          // Award XP only once per challenge per user
+        let earnedXP = 0;
+        if (allPassed) {
+        const user = await User.findById(req.user.userId);
+        if (!user) {
+        return res.status(404).json({
+            success: false,
+            message: "User not found."
+        });
+    }
 
+    const alreadySolved = user.solvedChallenges.some(
+        id => id.toString() === challenge._id.toString()
+    );
+
+    if (!alreadySolved) {
+        user.totalXP += challenge.points;
+        user.solvedChallenges.push(challenge._id);
+
+        await user.save();
+
+        earnedXP = challenge.points;
+    }
+  }
         // Save submission
        const submission = await Submission.create({
         challenge: challenge._id,
