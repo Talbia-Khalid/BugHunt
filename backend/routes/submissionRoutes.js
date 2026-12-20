@@ -6,6 +6,83 @@ const { executeCode } = require("../services/judge0Service");
 
 const router = express.Router();
 
+
+// GET: Fetch all submissions (optional challenge filter)
+router.get("/", async (req, res) => {
+    try {
+        const { challengeId } = req.query;
+
+        const filter = {};
+
+        if (challengeId) {
+            if (!mongoose.Types.ObjectId.isValid(challengeId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid challenge ID."
+                });
+            }
+
+            filter.challenge = challengeId;
+        }
+
+        const submissions = await Submission.find(filter)
+            .populate("challenge", "title difficulty points")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            count: submissions.length,
+            submissions
+        });
+
+    } catch (error) {
+        console.error("Fetch Submissions Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch submissions.",
+            error: error.message
+        });
+    }
+});
+
+// GET: Fetch a single submission by ID
+router.get("/:id", async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid submission ID."
+            });
+        }
+
+        const submission = await Submission.findById(id)
+            .populate("challenge", "title difficulty points");
+
+        if (!submission) {
+            return res.status(404).json({
+                success: false,
+                message: "Submission not found."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            submission
+        });
+
+    } catch (error) {
+        console.error("Fetch Single Submission Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch submission.",
+            error: error.message
+        });
+    }
+});
 // POST: Submit and evaluate a solution
 router.post("/", async (req, res) => {
     try {
