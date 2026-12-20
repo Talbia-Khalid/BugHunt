@@ -10,12 +10,12 @@ const router = express.Router();
 
 
 // GET: Fetch all submissions (optional challenge filter)
-router.get("/", async (req, res) => {
+router.get("/", authMiddleware, async (req, res) => {
     try {
         const { challengeId } = req.query;
-
-        const filter = {};
-
+        const filter = {
+          user: req.user.userId
+       };
         if (challengeId) {
             if (!mongoose.Types.ObjectId.isValid(challengeId)) {
                 return res.status(400).json({
@@ -49,7 +49,7 @@ router.get("/", async (req, res) => {
 });
 
 // GET: Fetch a single submission by ID
-router.get("/:id", async (req, res) => {
+router.get("/:id", authMiddleware, async (req, res) => {
     try {
         const { id } = req.params;
 
@@ -60,8 +60,10 @@ router.get("/:id", async (req, res) => {
             });
         }
 
-        const submission = await Submission.findById(id)
-            .populate("challenge", "title difficulty points");
+        const submission = await Submission.findOne({
+        _id: id,
+       user: req.user.userId
+      }).populate("challenge", "title difficulty points");
 
         if (!submission) {
             return res.status(404).json({
