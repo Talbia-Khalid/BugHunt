@@ -4,10 +4,66 @@ const Challenge = require("../models/Challenge");
 const authMiddleware = require("../middleware/authMiddleware");
 const adminMiddleware = require("../middleware/adminMiddleware");
 
-// GET ALL CHALLENGES
+const sanitizeChallenge = (challenge) => {
+    const data = challenge.toObject();
+
+    data.testCases = data.testCases.map((test) => ({
+        _id: test._id,
+        isHidden: test.isHidden || false,
+        input: test.isHidden ? null : test.input,
+        expectedOutput: test.isHidden ? null : test.expectedOutput
+    }));
+
+    return data;
+};
+
+// GET ALL CHALLENGES - PUBLIC
 router.get("/", async (req, res) => {
     try {
         const challenges = await Challenge.find();
+
+        res.status(200).json({
+            success: true,
+            count: challenges.length,
+            challenges: challenges.map(sanitizeChallenge)
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Unable to fetch challenges."
+        });
+    }
+});
+
+// GET SINGLE CHALLENGE - PUBLIC
+router.get("/:id", async (req, res) => {
+    try {
+        const challenge = await Challenge.findById(req.params.id);
+
+        if (!challenge) {
+            return res.status(404).json({
+                success: false,
+                message: "Challenge not found."
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            challenge: sanitizeChallenge(challenge)
+        });
+    } catch (error) {
+        res.status(400).json({
+            success: false,
+            message: "Invalid challenge ID."
+        });
+    }
+});
+
+// ADMIN - GET ALL CHALLENGES WITH HIDDEN TEST CASES
+router.get("/admin/all", authMiddleware, adminMiddleware, async (req, res) => {
+    try {
+        const challenges = await Challenge.find();
+
         res.status(200).json({
             success: true,
             count: challenges.length,
@@ -16,20 +72,20 @@ router.get("/", async (req, res) => {
     } catch (error) {
         res.status(500).json({
             success: false,
-            message: error.message
+            message: "Unable to fetch admin challenges."
         });
     }
 });
 
-// GET SINGLE CHALLENGE
-router.get("/:id", async (req, res) => {
+// ADMIN - GET SINGLE CHALLENGE WITH HIDDEN TEST CASES
+router.get("/admin/:id", authMiddleware, adminMiddleware, async (req, res) => {
     try {
         const challenge = await Challenge.findById(req.params.id);
 
         if (!challenge) {
             return res.status(404).json({
                 success: false,
-                message: "Challenge not found"
+                message: "Challenge not found."
             });
         }
 
@@ -40,7 +96,7 @@ router.get("/:id", async (req, res) => {
     } catch (error) {
         res.status(400).json({
             success: false,
-            message: "Invalid challenge ID"
+            message: "Invalid challenge ID."
         });
     }
 });

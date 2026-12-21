@@ -27,16 +27,21 @@ const challengeSchema = new mongoose.Schema(
             type: String,
             required: true
         },
-        testCases: [
+       
+      testCases: [
        {
-          input: String,
-          testCode: {
+        input: String,
+        testCode: {
             type: String,
             required: true
-          },
-         expectedOutput: String
+        },
+        expectedOutput: String,
+        isHidden: {
+            type: Boolean,
+            default: false
+         }
        }
-          ],
+     ],
         points: {
             type: Number,
             default: 100

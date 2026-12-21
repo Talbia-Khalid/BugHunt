@@ -5,7 +5,6 @@ const Submission = require("../models/Submission");
 const authMiddleware = require("../middleware/authMiddleware");
 const User = require("../models/User");
 const { executeCode } = require("../services/judge0Service");
-
 const router = express.Router();
 
 
@@ -139,20 +138,24 @@ router.post("/", authMiddleware, async (req, res) => {
                 passedTests++;
             }
 
-            results.push({
-                input: test.input,
-                expectedOutput,
-                actualOutput,
-                passed,
-                error:
-                    execution.stderr ||
-                    execution.compile_output ||
-                    (executionStatus !== 3
-                        ? execution.status.description
-                        : "") ||
-                    execution.message ||
-                    ""
-            });
+         results.push({
+    input: test.isHidden ? null : test.input,
+    isHidden: test.isHidden || false,
+    expectedOutput: test.isHidden ? null : expectedOutput,
+    actualOutput: test.isHidden ? null : actualOutput,
+    passed,
+    error: test.isHidden
+    ? null
+    : (
+        execution.stderr ||
+        execution.compile_output ||
+        (executionStatus !== 3
+            ? execution.status.description
+            : "") ||
+        execution.message ||
+        ""
+    )
+});
 
             // Stop if execution fails or times out
             if (executionStatus !== 3) {
