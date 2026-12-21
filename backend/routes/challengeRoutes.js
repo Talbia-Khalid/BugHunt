@@ -1,6 +1,8 @@
 const express = require("express");
 const router = express.Router();
 const Challenge = require("../models/Challenge");
+const authMiddleware = require("../middleware/authMiddleware");
+const adminMiddleware = require("../middleware/adminMiddleware");
 
 // GET ALL CHALLENGES
 router.get("/", async (req, res) => {
@@ -44,7 +46,7 @@ router.get("/:id", async (req, res) => {
 });
 
 // POST - CREATE NEW CHALLENGE
-router.post("/", async (req, res) => {
+router.post("/", authMiddleware, adminMiddleware, async (req, res) => {
     try {
         const newChallenge = await Challenge.create(req.body);
         res.status(201).json({
@@ -61,7 +63,7 @@ router.post("/", async (req, res) => {
 });
 
 // PUT - UPDATE CHALLENGE
-router.put("/:id", async (req, res) => {
+router.put("/:id", authMiddleware, adminMiddleware, async (req, res) => {
     try {
         const updatedChallenge = await Challenge.findByIdAndUpdate(
             req.params.id,
@@ -93,7 +95,7 @@ router.put("/:id", async (req, res) => {
 });
 
 // DELETE - REMOVE CHALLENGE
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", authMiddleware, adminMiddleware, async (req, res) => {
     try {
         const deletedChallenge = await Challenge.findByIdAndDelete(
             req.params.id
